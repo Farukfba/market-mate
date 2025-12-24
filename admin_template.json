@@ -1,0 +1,23 @@
+{
+  "admins": {
+    "admin_1": {
+      "userId": "REPLACE_WITH_YOUR_USER_ID",
+      "email": "your_email@example.com",
+      "name": "Administrator",
+      "role": "super_admin",
+      "permissions": [
+        "verify_agents",
+        "manage_users",
+        "manage_requests",
+        "view_analytics",
+        "manage_payout",
+        "system_settings",
+        "view_logs",
+        "send_notifications"
+      ],
+      "isActive": true,
+      "createdAt": 1704067200000,
+      "lastLoginAt": null
+    }
+  }
+}

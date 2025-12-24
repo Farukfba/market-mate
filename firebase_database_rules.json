@@ -1,0 +1,56 @@
+{
+  "rules": {
+    "users": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    },
+    "agents": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$uid": {
+        ".indexOn": ["verificationStatus", "isAvailable"]
+      }
+    },
+    "requests": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      ".indexOn": ["customerId", "assignedAgentId", "status"]
+    },
+    "tasks": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      ".indexOn": ["agentId", "customerId", "status"]
+    },
+    "chats": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$chatId": {
+        ".indexOn": ["timestamp"]
+      }
+    },
+    "messages": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$requestId": {
+        ".indexOn": ["timestamp", "senderId"]
+      }
+    },
+    "ratings": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      ".indexOn": ["agentId", "customerId"]
+    },
+    "earnings": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$agentId": {
+        ".read": "auth != null && auth.uid == $agentId",
+        ".write": "auth != null && auth.uid == $agentId"
+      }
+    }
+  }
+}
