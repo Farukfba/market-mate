@@ -9,6 +9,9 @@ import '../../data/service_locator.dart';
 import '../admin/admin_dashboard_screen.dart';
 import '../debug/fix_requests_screen.dart';
 import '../debug/test_notification_screen.dart';
+import '../payment/payment_history_screen.dart';
+import '../payment/payment_test_screen.dart';
+import '../analytics/customer_analytics_screen.dart';
 import 'create_request_screen.dart';
 import 'request_details_screen.dart';
 
@@ -779,9 +782,47 @@ class CustomerProfileTab extends StatelessWidget {
                 ),
                 _ProfileMenuItem(
                   icon: Icons.payment_outlined,
-                  title: 'Payment Methods',
+                  title: 'Payment History',
                   onTap: () {
-                    // TODO: Navigate to payment methods
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => PaymentHistoryScreen(
+                          userId: context.read<AuthBloc>().state is AuthAuthenticated
+                              ? (context.read<AuthBloc>().state as AuthAuthenticated).user.userId
+                              : '',
+                          isAgent: false,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                _ProfileMenuItem(
+                  icon: Icons.analytics_outlined,
+                  title: 'My Analytics',
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => CustomerAnalyticsScreen(
+                          customerId: context.read<AuthBloc>().state is AuthAuthenticated
+                              ? (context.read<AuthBloc>().state as AuthAuthenticated).user.userId
+                              : '',
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                _ProfileMenuItem(
+                  icon: Icons.science_outlined,
+                  title: '🧪 Test Payments',
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const PaymentTestScreen(),
+                      ),
+                    );
                   },
                 ),
                 _ProfileMenuItem(

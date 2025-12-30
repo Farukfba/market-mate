@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
 
 /// Custom exception classes for better error handling
 class AppException implements Exception {
@@ -195,9 +196,143 @@ class ErrorHandler {
   static void logError(dynamic error, StackTrace? stackTrace) {
     // In production, you could send this to a crash reporting service
     // like Firebase Crashlytics or Sentry
-    print('❌ Error: $error');
+    debugPrint('❌ Error: $error');
     if (stackTrace != null) {
-      print('Stack trace: $stackTrace');
+      debugPrint('Stack trace: $stackTrace');
     }
+  }
+
+  /// Show error dialog with retry option
+  static Future<bool?> showErrorDialog(
+    BuildContext context,
+    String message, {
+    String title = 'Error',
+    bool showRetry = false,
+  }) {
+    return showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Row(
+          children: [
+            const Icon(Icons.error_outline, color: Colors.red),
+            const SizedBox(width: 8),
+            Text(title),
+          ],
+        ),
+        content: Text(message),
+        actions: [
+          if (showRetry)
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Retry'),
+            ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(showRetry ? 'Cancel' : 'OK'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Show error snackbar
+  static void showErrorSnackBar(BuildContext context, String message) {
+    if (!context.mounted) return;
+    
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            const Icon(Icons.error_outline, color: Colors.white),
+            const SizedBox(width: 12),
+            Expanded(child: Text(message)),
+          ],
+        ),
+        backgroundColor: Colors.red.shade700,
+        behavior: SnackBarBehavior.floating,
+        action: SnackBarAction(
+          label: 'Dismiss',
+          textColor: Colors.white,
+          onPressed: () {
+            ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          },
+        ),
+      ),
+    );
+  }
+
+  /// Show success snackbar
+  static void showSuccessSnackBar(BuildContext context, String message) {
+    if (!context.mounted) return;
+    
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            const Icon(Icons.check_circle_outline, color: Colors.white),
+            const SizedBox(width: 12),
+            Expanded(child: Text(message)),
+          ],
+        ),
+        backgroundColor: Colors.green.shade700,
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
+  /// Execute async operation with automatic error handling
+  static Future<T?> handleAsyncError<T>(
+    BuildContext context,
+    Future<T> Function() operation, {
+    String? errorMessage,
+    bool showDialog = false,
+    bool showSnackBar = true,
+  }) async {
+    try {
+      return await operation();
+    } catch (error, stackTrace) {
+      logError(error, stackTrace);
+      final message = errorMessage ?? getErrorMessage(error);
+      
+      if (context.mounted) {
+        if (showDialog) {
+          await showErrorDialog(context, message);
+        } else if (showSnackBar) {
+          showErrorSnackBar(context, message);
+        }
+      }
+      return null;
+    }
+  }
+
+  /// Retry mechanism with exponential backoff
+  static Future<T?> retryOperation<T>(
+    Future<T> Function() operation, {
+    int maxAttempts = 3,
+    Duration initialDelay = const Duration(seconds: 1),
+    double backoffMultiplier = 2.0,
+  }) async {
+    int attempt = 0;
+    Duration delay = initialDelay;
+    
+    while (attempt < maxAttempts) {
+      try {
+        return await operation();
+      } catch (error, stackTrace) {
+        attempt++;
+        
+        if (attempt >= maxAttempts) {
+          logError(error, stackTrace);
+          rethrow;
+        }
+        
+        debugPrint('Retry attempt $attempt/$maxAttempts after ${delay.inSeconds}s');
+        await Future.delayed(delay);
+        delay = Duration(milliseconds: (delay.inMilliseconds * backoffMultiplier).round());
+      }
+    }
+    
+    return null;
   }
 }

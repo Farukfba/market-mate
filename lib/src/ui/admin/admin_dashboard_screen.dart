@@ -9,7 +9,7 @@ import '../../data/models/system_stats_model.dart';
 import 'agent_verification_screen.dart';
 import 'user_management_screen.dart';
 import 'request_management_screen.dart';
-import 'admin_analytics_screen.dart';
+import '../analytics/admin_analytics_screen.dart';
 
 class AdminDashboardScreen extends StatefulWidget {
   const AdminDashboardScreen({Key? key}) : super(key: key);
@@ -181,14 +181,14 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       child: Stack(
         children: [
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Row(
                   children: [
-                    Icon(icon, color: color, size: 24),
+                    Icon(icon, color: color, size: 20),
                     const Spacer(),
                     if (badge)
                       Container(
@@ -201,24 +201,33 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       ),
                   ],
                 ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      value,
-                      style: AppTextStyles.headingLarge.copyWith(
-                        color: color,
-                        fontWeight: FontWeight.bold,
+                const SizedBox(height: 8),
+                Flexible(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        value,
+                        style: AppTextStyles.headingMedium.copyWith(
+                          color: color,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      title,
-                      style: AppTextStyles.bodySmall.copyWith(
-                        color: Colors.grey[600],
+                      const SizedBox(height: 2),
+                      Text(
+                        title,
+                        style: AppTextStyles.bodySmall.copyWith(
+                          color: Colors.grey[600],
+                          fontSize: 11,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),

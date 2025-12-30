@@ -1,18 +1,18 @@
 import '../services/firestore_chat_service.dart';
-import '../services/firebase_storage_service.dart';
+import '../services/base64_image_service.dart';
 import '../models/message_model.dart';
 import 'dart:io';
 
 /// Repository for chat operations
 class ChatRepository {
   final FirestoreChatService _chatService;
-  final FirebaseStorageService _storageService;
+  final Base64ImageService _imageService;
 
   ChatRepository({
     required FirestoreChatService chatService,
-    required FirebaseStorageService storageService,
+    required Base64ImageService imageService,
   })  : _chatService = chatService,
-        _storageService = storageService;
+        _imageService = imageService;
 
   // ==================== CHAT OPERATIONS ====================
 
@@ -79,13 +79,13 @@ class ChatRepository {
     String? caption,
   }) async {
     try {
-      // Upload image
-      final imageUrl = await _storageService.uploadChatImage(
-        chatId,
-        imageFile,
-      );
+      // Compress and encode image to base64
+      final base64Image = await _imageService.compressChatImage(imageFile);
+      
+      // Create data URL format
+      final imageUrl = 'data:image/jpeg;base64,$base64Image';
 
-      // Send message
+      // Send message with base64 image URL
       await _chatService.sendImageMessage(
         chatId: chatId,
         senderId: senderId,

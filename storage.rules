@@ -1,0 +1,91 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+    
+    function isAdmin() {
+      return request.auth != null;
+      // Note: Can't access Firestore/RTDB from Storage rules
+      // Admin check must be done in app code
+    }
+    
+    function isValidImageFile() {
+      return request.resource.size < 5 * 1024 * 1024 && // 5MB max
+             request.resource.contentType.matches('image/.*');
+    }
+    
+    function isValidDocumentFile() {
+      return request.resource.size < 10 * 1024 * 1024 && // 10MB max
+             (request.resource.contentType.matches('image/.*') ||
+              request.resource.contentType.matches('application/pdf'));
+    }
+    
+    // Profile photos
+    match /profile_photos/{userId}/{fileName} {
+      allow read: isAuthenticated();
+      
+      allow write: isAuthenticated() && 
+                   isOwner(userId) && 
+                   isValidImageFile();
+      
+      allow delete: isAuthenticated() && 
+                    isOwner(userId);
+    }
+    
+    // Agent verification documents
+    match /agent_documents/{agentId}/{documentType}/{fileName} {
+      allow read: isAuthenticated();
+      
+      allow write: isAuthenticated() && 
+                   isOwner(agentId) && 
+                   isValidDocumentFile() &&
+                   documentType in ['selfie', 'nin', 'bank_statement', 'guarantor'];
+      
+      allow delete: isAuthenticated() && 
+                    isOwner(agentId);
+    }
+    
+    // Chat images
+    match /chat_images/{chatId}/{messageId}/{fileName} {
+      allow read: isAuthenticated();
+      
+      allow write: isAuthenticated() && 
+                   isValidImageFile();
+      
+      allow delete: isAuthenticated();
+    }
+    
+    // Payment proof images (bank transfer receipts)
+    match /payment_proofs/{paymentId}/{fileName} {
+      allow read: isAuthenticated();
+      
+      allow write: isAuthenticated() && 
+                   isValidImageFile();
+      
+      allow delete: isAuthenticated();
+    }
+    
+    // Temporary uploads (for processing)
+    match /temp/{userId}/{fileName} {
+      allow read, write: isAuthenticated() && 
+                         isOwner(userId) && 
+                         isValidImageFile();
+      
+      allow delete: isAuthenticated() && 
+                    isOwner(userId);
+    }
+    
+    // Default deny all other paths
+    match /{allPaths=**} {
+      allow read, write: false;
+    }
+  }
+}

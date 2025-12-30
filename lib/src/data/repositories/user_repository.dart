@@ -1,18 +1,18 @@
 import '../services/firebase_realtime_service.dart';
-import '../services/firebase_storage_service.dart';
+import '../services/base64_image_service.dart';
 import '../models/user_model.dart';
 import 'dart:io';
 
 /// Repository for user operations
 class UserRepository {
   final FirebaseRealtimeService _realtimeService;
-  final FirebaseStorageService _storageService;
+  final Base64ImageService _imageService;
 
   UserRepository({
     required FirebaseRealtimeService realtimeService,
-    required FirebaseStorageService storageService,
+    required Base64ImageService imageService,
   })  : _realtimeService = realtimeService,
-        _storageService = storageService;
+        _imageService = imageService;
 
   // ==================== USER OPERATIONS ====================
 
@@ -54,22 +54,17 @@ class UserRepository {
   /// Updates profile photo
   Future<String> updateProfilePhoto(String userId, File photoFile) async {
     try {
-      // Upload new photo
-      final photoUrl = await _storageService.uploadProfilePhoto(
-        userId,
-        photoFile,
-      );
-
       // Get current user
       final user = await _realtimeService.getUser(userId);
       if (user == null) throw Exception('User not found');
 
-      // Delete old photo if exists
-      if (user.profilePhotoUrl != null) {
-        await _storageService.deleteProfilePhoto(user.profilePhotoUrl!);
-      }
+      // Compress and encode image to base64
+      final base64Image = await _imageService.compressProfilePhoto(photoFile);
+      
+      // Create data URL format for easy rendering
+      final photoUrl = 'data:image/jpeg;base64,$base64Image';
 
-      // Update user with new photo URL
+      // Update user with new photo URL (base64 string)
       final updatedUser = user.copyWith(profilePhotoUrl: photoUrl);
       await _realtimeService.saveUser(updatedUser);
 
@@ -86,8 +81,7 @@ class UserRepository {
       if (user == null) throw Exception('User not found');
 
       if (user.profilePhotoUrl != null) {
-        await _storageService.deleteProfilePhoto(user.profilePhotoUrl!);
-
+        // Just clear the photo URL (base64 is stored in user document)
         final updatedUser = user.copyWith(profilePhotoUrl: null);
         await _realtimeService.saveUser(updatedUser);
       }
@@ -108,13 +102,8 @@ class UserRepository {
   /// Deletes user
   Future<void> deleteUser(String userId) async {
     try {
-      // Get user to delete profile photo
-      final user = await _realtimeService.getUser(userId);
-      if (user?.profilePhotoUrl != null) {
-        await _storageService.deleteProfilePhoto(user!.profilePhotoUrl!);
-      }
-
-      // Delete user data
+      // Delete user data (profile photo is stored as base64 in user document)
+      // No need to delete from storage since we're using base64
       await _realtimeService.deleteUser(userId);
     } catch (e) {
       throw Exception('Failed to delete user: $e');

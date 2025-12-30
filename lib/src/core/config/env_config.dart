@@ -14,7 +14,7 @@ class EnvConfig {
   // Get these from Firebase Console → Project Settings
   
   static const String firebaseProjectId = 'marketmate-bd1f0';
-  static const String firebaseWebApiKey = 'AIzaSyBlDsJTUtwySk2I9QZdL34nfspecIPiWUs';
+  static const String firebaseWebApiKey = '';
   static const String firebaseDatabaseUrl = 'https://marketmate-bd1f0-default-rtdb.firebaseio.com/';
   static const String firebaseMessagingSenderId = '988060007284';
   static const String firebaseAppIdAndroid = '1:988060007284:android:955ec46d45fde37daf4a21';

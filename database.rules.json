@@ -1,0 +1,46 @@
+{
+  "rules": {
+    ".read": "auth != null",
+    ".write": "auth != null",
+    
+    "users": {
+      ".indexOn": ["email", "role", "createdAt"],
+      "$userId": {
+        ".read": "auth != null",
+        ".write": "auth.uid == $userId || root.child('users').child(auth.uid).child('role').val() === 'admin'"
+      }
+    },
+    
+    "requests": {
+      ".indexOn": ["customerId", "assignedAgentId", "status", "createdAt"],
+      "$requestId": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
+    },
+    
+    "payments": {
+      ".indexOn": ["customerId", "agentId", "requestId", "status", "createdAt"],
+      "$paymentId": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
+    },
+    
+    "ratings": {
+      ".indexOn": ["customerId", "agentId", "taskId", "createdAt"],
+      "$ratingId": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
+    },
+    
+    "agent_locations": {
+      ".indexOn": ["isAvailable", "updatedAt"],
+      "$agentId": {
+        ".read": "auth != null",
+        ".write": "auth.uid == $agentId || root.child('users').child(auth.uid).child('role').val() === 'admin'"
+      }
+    }
+  }
+}

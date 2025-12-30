@@ -13,6 +13,9 @@ class RequestModel extends Equatable {
   final String? assignedAgentId;
   final int createdAt;
   final double estimatedFee;
+  final String? paymentMethod; // 'cashOnDelivery', 'bankTransfer', etc.
+  final String? paymentStatus; // 'pending', 'processing', 'completed', 'failed'
+  final String? paymentId;
 
   const RequestModel({
     required this.requestId,
@@ -25,21 +28,36 @@ class RequestModel extends Equatable {
     this.assignedAgentId,
     required this.createdAt,
     required this.estimatedFee,
+    this.paymentMethod,
+    this.paymentStatus,
+    this.paymentId,
   });
 
   /// Creates a RequestModel from JSON
   factory RequestModel.fromJson(Map<String, dynamic> json, String requestId) {
+    // Handle payment data which might be a Map or individual fields
+    final paymentData = json['payment'] != null 
+        ? Map<String, dynamic>.from(json['payment'] as Map)
+        : null;
+    
     return RequestModel(
       requestId: requestId,
       customerId: json['customerId'] as String,
-      pickupLocation: LocationModel.fromJson(json['pickupLocation'] as Map<String, dynamic>),
-      dropoffLocation: LocationModel.fromJson(json['dropoffLocation'] as Map<String, dynamic>),
+      pickupLocation: LocationModel.fromJson(
+        Map<String, dynamic>.from(json['pickupLocation'] as Map)
+      ),
+      dropoffLocation: LocationModel.fromJson(
+        Map<String, dynamic>.from(json['dropoffLocation'] as Map)
+      ),
       itemDescription: json['itemDescription'] as String,
       requestedTime: json['requestedTime'] as int,
       status: json['status'] as String,
       assignedAgentId: json['assignedAgentId'] as String?,
       createdAt: json['createdAt'] as int,
       estimatedFee: (json['estimatedFee'] ?? 0.0).toDouble(),
+      paymentMethod: paymentData?['method'] as String?,
+      paymentStatus: paymentData?['status'] as String?,
+      paymentId: paymentData?['paymentId'] as String?,
     );
   }
 
@@ -55,6 +73,12 @@ class RequestModel extends Equatable {
       if (assignedAgentId != null) 'assignedAgentId': assignedAgentId,
       'createdAt': createdAt,
       'estimatedFee': estimatedFee,
+      if (paymentMethod != null || paymentStatus != null || paymentId != null)
+        'payment': {
+          if (paymentMethod != null) 'method': paymentMethod,
+          if (paymentStatus != null) 'status': paymentStatus,
+          if (paymentId != null) 'paymentId': paymentId,
+        },
     };
   }
 
@@ -70,6 +94,9 @@ class RequestModel extends Equatable {
     String? assignedAgentId,
     int? createdAt,
     double? estimatedFee,
+    String? paymentMethod,
+    String? paymentStatus,
+    String? paymentId,
   }) {
     return RequestModel(
       requestId: requestId ?? this.requestId,
@@ -82,6 +109,9 @@ class RequestModel extends Equatable {
       assignedAgentId: assignedAgentId ?? this.assignedAgentId,
       createdAt: createdAt ?? this.createdAt,
       estimatedFee: estimatedFee ?? this.estimatedFee,
+      paymentMethod: paymentMethod ?? this.paymentMethod,
+      paymentStatus: paymentStatus ?? this.paymentStatus,
+      paymentId: paymentId ?? this.paymentId,
     );
   }
 
@@ -103,6 +133,12 @@ class RequestModel extends Equatable {
   /// Checks if request has an assigned agent
   bool get hasAssignedAgent => assignedAgentId != null;
 
+  /// Checks if payment is pending
+  bool get isPaymentPending => paymentStatus == 'pending';
+
+  /// Checks if payment is completed
+  bool get isPaymentCompleted => paymentStatus == 'completed';
+
   @override
   List<Object?> get props => [
         requestId,
@@ -115,6 +151,9 @@ class RequestModel extends Equatable {
         assignedAgentId,
         createdAt,
         estimatedFee,
+        paymentMethod,
+        paymentStatus,
+        paymentId,
       ];
 
   @override

@@ -1,5 +1,5 @@
 import '../services/firebase_realtime_service.dart';
-import '../services/firebase_storage_service.dart';
+import '../services/base64_image_service.dart';
 import '../models/agent_model.dart';
 import '../models/location_model.dart';
 import 'dart:io';
@@ -7,13 +7,13 @@ import 'dart:io';
 /// Repository for agent operations
 class AgentRepository {
   final FirebaseRealtimeService _realtimeService;
-  final FirebaseStorageService _storageService;
+  final Base64ImageService _imageService;
 
   AgentRepository({
     required FirebaseRealtimeService realtimeService,
-    required FirebaseStorageService storageService,
+    required Base64ImageService imageService,
   })  : _realtimeService = realtimeService,
-        _storageService = storageService;
+        _imageService = imageService;
 
   // ==================== AGENT OPERATIONS ====================
 
@@ -42,21 +42,15 @@ class AgentRepository {
     required String bankName,
   }) async {
     try {
-      // Upload documents
-      final selfieUrl = await _storageService.uploadAgentSelfie(
-        agentId,
-        selfieFile,
-      );
-      final ninUrl = await _storageService.uploadNinDocument(
-        agentId,
-        ninFile,
-      );
-      // Note: bankDocUrl uploaded but not currently stored in agent documents
-      // Can be added when bank verification document field is added to AgentDocuments
-      await _storageService.uploadBankDocument(
-        agentId,
-        bankDocFile,
-      );
+      // Compress and encode documents to base64
+      final selfieBase64 = await _imageService.compressDocumentImage(selfieFile);
+      final ninBase64 = await _imageService.compressDocumentImage(ninFile);
+      // Bank doc compressed but not used in current model structure
+      await _imageService.compressDocumentImage(bankDocFile);
+      
+      // Create data URLs
+      final selfieUrl = 'data:image/jpeg;base64,$selfieBase64';
+      final ninUrl = 'data:image/jpeg;base64,$ninBase64';
 
       // Create agent model
       final agent = AgentModel(

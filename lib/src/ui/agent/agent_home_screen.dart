@@ -8,6 +8,8 @@ import '../../data/service_locator.dart';
 import '../admin/admin_dashboard_screen.dart';
 import '../debug/assign_requests_screen.dart';
 import '../debug/test_notification_screen.dart';
+import '../payment/payment_history_screen.dart';
+import '../analytics/agent_analytics_screen.dart';
 import 'agent_tasks_screen.dart';
 
 class AgentHomeScreen extends StatefulWidget {
@@ -899,6 +901,39 @@ class AgentProfileTab extends StatelessWidget {
                   title: 'Ratings & Reviews',
                   onTap: () {
                     // TODO: Navigate to ratings
+                  },
+                ),
+                _ProfileMenuItem(
+                  icon: Icons.payment_outlined,
+                  title: 'Earnings History',
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => PaymentHistoryScreen(
+                          userId: context.read<AuthBloc>().state is AuthAuthenticated
+                              ? (context.read<AuthBloc>().state as AuthAuthenticated).user.userId
+                              : '',
+                          isAgent: true,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                _ProfileMenuItem(
+                  icon: Icons.analytics_outlined,
+                  title: 'Performance Analytics',
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => AgentAnalyticsScreen(
+                          agentId: context.read<AuthBloc>().state is AuthAuthenticated
+                              ? (context.read<AuthBloc>().state as AuthAuthenticated).user.userId
+                              : '',
+                        ),
+                      ),
+                    );
                   },
                 ),
                 _ProfileMenuItem(

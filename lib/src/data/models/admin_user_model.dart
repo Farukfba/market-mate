@@ -26,6 +26,24 @@ class AdminUserModel extends Equatable {
 
   /// Creates an AdminUserModel from JSON
   factory AdminUserModel.fromJson(Map<String, dynamic> json, String adminId) {
+    // Handle createdAt - can be either int or string
+    int createdAtValue;
+    if (json['createdAt'] is int) {
+      createdAtValue = json['createdAt'] as int;
+    } else if (json['createdAt'] is String) {
+      createdAtValue = int.tryParse(json['createdAt'] as String) ?? DateTime.now().millisecondsSinceEpoch;
+    } else {
+      createdAtValue = DateTime.now().millisecondsSinceEpoch;
+    }
+
+    // Handle lastLoginAt - can be either int or string or null
+    int? lastLoginAtValue;
+    if (json['lastLoginAt'] is int) {
+      lastLoginAtValue = json['lastLoginAt'] as int;
+    } else if (json['lastLoginAt'] is String) {
+      lastLoginAtValue = int.tryParse(json['lastLoginAt'] as String);
+    }
+
     return AdminUserModel(
       adminId: adminId,
       userId: json['userId'] as String? ?? '',
@@ -35,9 +53,8 @@ class AdminUserModel extends Equatable {
       permissions:
           (json['permissions'] as List<dynamic>?)?.cast<String>() ?? [],
       isActive: json['isActive'] as bool? ?? true,
-      createdAt:
-          json['createdAt'] as int? ?? DateTime.now().millisecondsSinceEpoch,
-      lastLoginAt: json['lastLoginAt'] as int?,
+      createdAt: createdAtValue,
+      lastLoginAt: lastLoginAtValue,
     );
   }
 
