@@ -20,7 +20,6 @@ class EnvConfig {
   static const String firebaseAppIdAndroid = '1:988060007284:android:955ec46d45fde37daf4a21';
   
   // Google Maps API Key (Android)
-  static const String googleMapsApiKeyAndroid = 'AIzaSyB_lRTT7OJl8xQCyd3SACYJ63MCFkl1iEQ';
   
   // App Configuration
   static const String appName = 'MarketMate';
