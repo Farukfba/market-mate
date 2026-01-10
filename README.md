@@ -1,17 +1,5 @@
-# market_mate
+market_mate
 
-A new Flutter project.
+A Mobile Agent-Assisted Market Navigation and Delivery System
 
-## Getting Started
-
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
-# market-mate
+MarketMate is a cross-platform mobile application designed to connect users with verified local agents who assist with market navigation, item surveying, and delivery services. The platform targets businesses, tourists, and new residents who require trusted on-ground assistance in unfamiliar locations.
